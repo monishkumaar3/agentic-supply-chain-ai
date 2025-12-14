@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlalchemy
+faker
+langgraph
+langchain-openai
+langchain-community
+langchain-groq
+langchain-core
+python-dotenv

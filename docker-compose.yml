@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # 1. THE BACKEND API
+  backend:
+    build: ./backend
+    container_name: agentic_api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./backend:/app  # Syncs code & DB file between host and container
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env  # Loads your API Keys
+    networks:
+      - agentic_net
+
+  # 2. THE AI WORKER (Watchdog)
+  worker:
+    build: ./backend
+    container_name: agentic_worker
+    command: python worker.py
+    volumes:
+      - ./backend:/app  # CRITICAL: Shares the same DB file as the API
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - backend
+    networks:
+      - agentic_net
+
+  # 3. THE FRONTEND (Next.js)
+  frontend:
+    build: ./frontend
+    container_name: agentic_dashboard
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # Prevent host node_modules from overriding container
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+    networks:
+      - agentic_net
+
+networks:
+  agentic_net:
+    driver: bridge

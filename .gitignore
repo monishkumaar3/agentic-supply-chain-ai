@@ -1,0 +1,14 @@
+# Ignore Environment Variables (Security)
+.env
+backend/.env
+frontend/.env.local
+
+# Ignore Dependencies
+node_modules/
+backend/venv/
+__pycache__/
+
+# Ignore System Files
+.DS_Store
+*.pyc
+.vscode/
